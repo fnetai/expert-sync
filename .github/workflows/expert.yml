@@ -1,0 +1,21 @@
+name: expert
+
+# This repo syncs itself with the action it carries, the same way every repo that uses it does.
+# It is also the standing proof that the scoped key and the action work together: if this run is
+# red, every fnetai repo's sync is about to be red for the same reason.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/sync # local path: this is the repo that carries the action
+        with:
+          api-key: ${{ secrets.EXPERT_API_KEY }}

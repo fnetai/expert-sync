@@ -1,0 +1,8 @@
+# What expert-sync tells justai expert about itself.
+#
+# No `persona:` line: this repo is a tool, not a persona.
+#
+# Nothing beyond `.justai/` is declared, on purpose. The code here is a copy of files that the
+# repo owning the capability already syncs as source; declaring it again would put two identical
+# copies of every chunk into the corpus, competing with each other for the same question.
+sources: []

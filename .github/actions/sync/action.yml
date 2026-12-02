@@ -1,0 +1,50 @@
+name: justai expert sync
+description: Sync this repo's declared documents into justai expert's memory.
+
+inputs:
+  api-key:
+    description: The memory API key (org secret EXPERT_API_KEY).
+    required: true
+  url:
+    description: Where memory lives. Defaulted here so no repo has to know it.
+    required: false
+    default: https://memory.justai.pro
+  config-file:
+    description: >
+      Override the declaration's path. EMPTY BY DEFAULT, deliberately — run.mjs then looks for
+      .justai/expert.yml and falls back to .expert.yml. Setting a default here overrides that search
+      for every repo at once.
+    required: false
+    # This said `.expert.yml` for about ten minutes after the .justai/ migration shipped, and it
+    # silently unsynced the entire ecosystem. run.mjs reads `process.env.EXPERT_CONFIG ? [it] :
+    # [candidates]` — so a non-empty default meant the candidate list never ran, the old path was
+    # always used, the file was gone, and every repo logged "nothing declared, nothing synced" and
+    # EXITED 0. Twenty-five green checkmarks over an empty brain.
+    #
+    # Found by asking expert a real question and reading the SCORES: the top hit for "what goes in
+    # the .justai folder" was this very file. Nothing errored. Nothing ever does.
+    default: ""
+  limit:
+    description: Max documents per run. 0 = all, which is what CI wants — a partial sync leaves memory describing a repo that no longer exists.
+    required: false
+    default: "0"
+
+runs:
+  using: composite
+  steps:
+    # A composite action arrives WITH its own repo's files, which is the whole reason this is an
+    # action and not a reusable workflow: no cross-repo token, no release asset to download, no
+    # compiled binary to keep in step with a runner's architecture. github.action_path points
+    # into expert's checkout; src/sync.js is plain Node; @fnet/config reads the declaration, and `yaml` (the chunker's own parser) lets src/contract.js read frontmatter exactly as the chunker will.
+    - shell: bash
+      run: npm install --no-save --silent @fnet/config@0.2 yaml@2 --prefix "${{ github.action_path }}"
+    - shell: bash
+      env:
+        EXPERT_URL: ${{ inputs.url }}
+        EXPERT_API_KEY: ${{ inputs.api-key }}
+        EXPERT_CONFIG: ${{ inputs.config-file }}
+        EXPERT_LIMIT: ${{ inputs.limit }}
+        # Passed from the runner, never declared by the repo: a repo that names itself can name
+        # itself wrong, and this value decides whose documents get replaced.
+        GITHUB_REPOSITORY: ${{ github.repository }}
+      run: node "${{ github.action_path }}/run.mjs"
