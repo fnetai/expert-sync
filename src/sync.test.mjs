@@ -98,3 +98,10 @@ test('the corrected declaration reads exactly the code it names, at any depth, a
     'packages/cuts/src/Toolbar.astro',
   ]);
 });
+
+// fnetai's copy, not the original's: see the comment on `this.dataset` in sync.js.
+test('with no dataset declared, an fnetai repo syncs into flownet', () => {
+  const s = new ExpertSync({ config: {}, configFile: path.join(os.tmpdir(), 'expert.yml'), url: 'http://x', apiKey: 'k', repo: 'fnetai/yaml' });
+  assert.equal(s.dataset, 'flownet');
+  assert.match(s.scoped(), /^\/api\/v1\/datasets\/flownet\/repos\/fnetai__yaml\/documents$/);
+});

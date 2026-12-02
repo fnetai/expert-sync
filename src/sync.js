@@ -50,7 +50,13 @@ export class ExpertSync {
     // repo declares WHAT to share; it is never told, and never has to hold, WHERE to send it.
     this.baseUrl = (url || config.memory?.url || '').replace(/\/+$/, '');
     this.apiKey = apiKey || config.memory?.apiKey;
-    this.dataset = config.dataset || 'justai';
+    // FNETAI'S OWN DEFAULT, and the first place this copy differs from the original on purpose.
+    //
+    // The original defaults to `justai`, the private ecosystem's dataset. fnetai's repos are public,
+    // and their documents live in a dataset of their own, `flownet`: the key these repos hold is
+    // accepted there and nowhere else, so a default of `justai` would make every fnetai sync end in a
+    // 403 until each repo remembered to say otherwise. A default nobody has to remember is the point.
+    this.dataset = config.dataset || 'flownet';
     this.repo = slugify(repo || config.repo);
     this.persona = config.persona || '';
 

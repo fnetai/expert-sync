@@ -17,7 +17,8 @@ audience:
 summary: |
   How a repo in the fnetai organization puts its own documents into justai expert: a `.justai/`
   folder, one workflow that calls `fnetai/expert-sync`, and the organization secret EXPERT_API_KEY.
-  That secret is a scoped key: it can sync documents under repo slugs that start with `fnetai__` and
+  Documents land in the dataset `flownet`, apart from the private ecosystem's `justai`. The secret is
+  a scoped key: it can sync documents in `flownet` under repo slugs that start with `fnetai__` and
   can do nothing else, which is what makes it safe to hold in public repos. Also: how each failure
   shows up in a run, and where the code in this repo came from.
 
@@ -36,6 +37,9 @@ queries:
   - where did the code in fnetai/expert-sync come from
   - is fnetai/expert-sync kept identical to the original sync action
   - what is the repo slug of an fnetai repo in justai expert
+  - which dataset do fnetai repos sync into
+  - why is flownet a separate dataset from justai
+  - do I have to declare a dataset in an fnetai repo
 ---
 
 # How an fnetai repo syncs itself into justai expert
@@ -88,16 +92,27 @@ the difference: added and modified documents are written, documents that no long
 are deleted. The repo is identified by a slug built from `GITHUB_REPOSITORY`, `owner__name`, so
 `fnetai/yaml` is `fnetai__yaml`. The runner supplies that value; the repo never names itself.
 
+## Which dataset
+
+`flownet`. A repo does not declare it: this action's default is `flownet`, so `.justai/expert.yml`
+needs no `dataset:` line, and adding one that names another dataset ends the run in a 403.
+
+Flownet's documents are kept apart from `justai`, the dataset of the private ecosystem, for three
+reasons. Everything in `flownet` comes from a public repo, so the whole dataset can be offered to
+anyone without a filter deciding what is safe. A leaked key cannot put a document into the private
+corpus. And a question about Flownet is answered from Flownet's documents, not outranked by a
+hundred unrelated repos.
+
 ## What the key can and cannot do
 
 `EXPERT_API_KEY` is an organization secret of `fnetai`. It is not the key the rest of the ecosystem
 uses. The server accepts it for exactly this:
 
-- reading whether the dataset exists,
-- listing, writing and deleting documents of a repo whose slug starts with `fnetai__`.
+- reading whether the dataset `flownet` exists,
+- listing, writing and deleting documents in `flownet` of a repo whose slug starts with `fnetai__`.
 
-It cannot search the corpus, cannot read or change the documents of any repo outside `fnetai`, and
-cannot create or delete a dataset. If it leaks, what is exposed is the `fnetai` slice of the corpus,
+It cannot search, cannot read or change anything in another dataset or the documents of any repo
+outside `fnetai`, and cannot create or delete a dataset. If it leaks, what is exposed is the `fnetai` slice of the corpus,
 and that slice is rebuilt by running these repos' syncs again after the key is rotated.
 
 ## How each failure shows up
@@ -106,7 +121,7 @@ and that slice is rebuilt by running these repos' syncs again after the key is r
 | --- | --- |
 | `No declaration found` and a red run | `.justai/expert.yml` is missing. Calling the action with nothing to sync is treated as a fault. |
 | `401` | The secret is empty, misspelled, or was rotated and not updated in the organization. |
-| `403` and "API key is valid but out of scope" | The key is good and the repo is not one it covers: the repo is outside `fnetai`, or the declaration names another `dataset`. |
+| `403` and "API key is valid but out of scope" | The key is good and the repo is not one it covers: the repo is outside `fnetai`, or the declaration names a `dataset` other than `flownet`. |
 | Yellow warnings about `expert.md` or `queries:` | The contract: a missing index, no deep document, or a document without a queries list. The run stays green, and the document it names will not be found by a search. |
 | "is not answering as justai expert's memory" | The URL is wrong or the service is down. Nothing was written. |
 

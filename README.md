@@ -48,6 +48,11 @@ This repo is `fnetai`'s own from that point on. What `fnetai` needs differently 
 nothing copies over it. `SOURCE` stays as the record of the starting point, so a later comparison
 with the original can tell what was changed on purpose.
 
+## What differs from the original
+
+- **The default dataset is `flownet`**, not `justai` (`src/sync.js`). Documents of `fnetai` repos live
+  in their own dataset, and the key these repos hold is accepted only there.
+
 ## License
 
 [MIT](LICENSE)
