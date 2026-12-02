@@ -40,10 +40,17 @@ for what that means and for what each failure looks like.
 
 ## Where this code comes from
 
-The files under `.github/actions/sync/` and `src/` are a byte-for-byte copy of the same paths in
-the private repo that owns the capability. [`SOURCE`](SOURCE) names the commit they were copied
-from. **Do not edit them here**: a change made in this repo is overwritten by the next copy, and
-until then the two would disagree about how a sync works.
+The files under `.github/actions/sync/` and `src/` started as a byte-for-byte copy of the same paths
+in the private repo where the sync was first written. [`SOURCE`](SOURCE) names the commit they were
+copied from.
+
+This repo is `fnetai`'s own from that point on. What `fnetai` needs differently is changed here, and
+nothing copies over it. `SOURCE` stays as the record of the starting point, so a later comparison
+with the original can tell what was changed on purpose.
+
+## License
+
+[MIT](LICENSE)
 
 ## Tests
 

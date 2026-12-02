@@ -19,7 +19,7 @@ summary: |
   folder, one workflow that calls `fnetai/expert-sync`, and the organization secret EXPERT_API_KEY.
   That secret is a scoped key: it can sync documents under repo slugs that start with `fnetai__` and
   can do nothing else, which is what makes it safe to hold in public repos. Also: how each failure
-  shows up in a run, and why the code in this repo must not be edited here.
+  shows up in a run, and where the code in this repo came from.
 
 queries:
   - how does an fnetai repo sync itself into justai expert
@@ -33,6 +33,8 @@ queries:
   - sync fails with 401 in an fnetai repo
   - sync says No declaration found
   - can I edit the sync code in fnetai/expert-sync
+  - where did the code in fnetai/expert-sync come from
+  - is fnetai/expert-sync kept identical to the original sync action
   - what is the repo slug of an fnetai repo in justai expert
 ---
 
@@ -111,9 +113,12 @@ and that slice is rebuilt by running these repos' syncs again after the key is r
 A green run proves that documents were sent. Whether expert knows the repo is proved only by asking
 it a real question and seeing the repo in the answer.
 
-## Why the code is not edited here
+## Where the code came from, and who changes it
 
-`.github/actions/sync/` and `src/` are a copy. The original lives in the private repo that owns the
-sync, and `SOURCE` records the commit this copy was taken from. A fix belongs there and reaches this
-repo by being copied again. A change made only here is lost at the next copy, and until then two
-organizations would be running two different syncs under one name.
+`.github/actions/sync/` and `src/` started as a copy of the sync written in a private repo of another
+organization. `SOURCE` records the commit the copy was taken from.
+
+The copy is not kept identical. `fnetai` is a different organization with public repos, and what it
+needs differently is changed here, in this repo. Nothing overwrites those changes. A fix that matters
+to both sides is made on both sides, and `SOURCE` is how a later comparison tells a deliberate
+difference from a forgotten one.

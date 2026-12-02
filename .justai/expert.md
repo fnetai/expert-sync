@@ -34,9 +34,10 @@ queries:
 **What is it?** The composite GitHub Action that pushes a repo's `.justai/` folder into justai
 expert's memory, published where the public repos of `fnetai` can reach it.
 
-**Why a separate repo?** The action is written and owned in a private repo of another organization.
-GitHub lets a public repo use only public actions, so the four files that make up the action are
-copied here, byte for byte. `SOURCE` at the repo root names the commit they came from.
+**Why a separate repo?** The action was first written in a private repo of another organization.
+GitHub lets a public repo use only public actions, so the four files that make up the action were
+copied here. `SOURCE` at the repo root names the commit they came from. From that point the code is
+`fnetai`'s own and may differ from the original where `fnetai` needs it to.
 
 **Who may use it?** Anyone can read the code; that is what public means. Using it to write into
 justai expert takes a key, and the key `fnetai` holds is accepted only for repos whose owner is
